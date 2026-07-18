@@ -1,0 +1,95 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+
+  --color-canvas: var(--canvas);
+  --color-canvas-2: var(--canvas-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-line: var(--line);
+
+  --color-background: var(--canvas);
+  --color-foreground: var(--ink);
+  --color-card: var(--canvas-2);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--canvas-2);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--accent);
+  --color-primary-foreground: #FAF8F5;
+  --color-secondary: var(--accent-soft);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--canvas-2);
+  --color-muted-foreground: var(--ink-soft);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: #B4443A;
+  --color-destructive-foreground: #FAF8F5;
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--accent);
+}
+
+:root {
+  --canvas: #FAF8F5;
+  --canvas-2: #F2EDE5;
+  --ink: #1F1B18;
+  --ink-soft: #6B615A;
+  --accent: #8C5A4A;
+  --accent-soft: #E7D9CF;
+  --success: #4F6F52;
+  --line: #E5DFD8;
+}
+
+.dark {
+  --canvas: #17140F;
+  --canvas-2: #221E19;
+  --ink: #F1ECE4;
+  --ink-soft: #A69C92;
+  --accent: #C08670;
+  --accent-soft: #3A2A22;
+  --success: #7BA079;
+  --line: #2E2823;
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 30, "WONK" 0;
+    letter-spacing: -0.02em;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+    font-weight: 500;
+  }
+}
+
+@utility hairline {
+  border: 1px solid var(--color-line);
+}

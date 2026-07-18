@@ -1,0 +1,45 @@
+# Body shape classification thresholds.
+#
+# These reference ratio vectors define what each body shape "looks like"
+# in terms of (shoulder_to_hip, waist_to_hip, waist_to_shoulder). They come
+# from published fashion/anthropometric definitions, not learned from data.
+#
+# Tune these here — never in Python — if real user feedback
+# (see body_shape_feedback table) shows a systematic bias, e.g. too many
+# users correcting "apple" to "rectangle".
+#
+# classify() in app/services/vision/classifier.py loads this file once at
+# import time and does nearest-centroid matching against these vectors.
+
+reference_ratios:
+  hourglass:
+    shoulder_to_hip: 1.00
+    waist_to_hip: 0.75
+    waist_to_shoulder: 0.75
+  pear:
+    shoulder_to_hip: 0.85
+    waist_to_hip: 0.88
+    waist_to_shoulder: 1.03
+  inverted_triangle:
+    shoulder_to_hip: 1.20
+    waist_to_hip: 0.85
+    waist_to_shoulder: 0.70
+  apple:
+    shoulder_to_hip: 1.05
+    waist_to_hip: 1.00
+    waist_to_shoulder: 0.95
+  rectangle:
+    shoulder_to_hip: 1.00
+    waist_to_hip: 0.95
+    waist_to_shoulder: 0.95
+
+# Waist-width estimation: how far down (as a fraction of the
+# shoulder-to-hip vertical span) to slice the segmentation mask.
+waist_slice_fraction: 0.55
+
+# Mask smoothing (morphological operations) applied before measuring
+# waist width, to reduce noise from hair, clothing folds, or segmentation
+# artifacts. Values are in pixels (structuring element size).
+mask_smoothing:
+  opening_kernel_size: 5   # removes small false-positive specks (e.g. stray hair strands)
+  closing_kernel_size: 9   # fills small false-negative holes (e.g. dark clothing folds)

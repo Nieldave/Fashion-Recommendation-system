@@ -1,0 +1,44 @@
+# Ranking Engine weights — how much each scoring component contributes to
+# a product's final rank. Weights should sum to 1.0 (not enforced, but
+# scores stop being comparable across requests if they don't).
+#
+# Tune here, not in Python, once real usage data (RecommendationLog joined
+# with Favorite/Feedback) shows which factors actually predict a user
+# favoriting/buying a product.
+
+weights:
+  body_shape: 0.30
+  skin_tone: 0.20
+  occasion: 0.20
+  budget: 0.20
+  style_preference: 0.10
+
+# Style keywords associated with each body shape — used by the Rule Engine
+# to decide what to search for AND by the Ranking Engine to score how well
+# a candidate product's title matches the body shape (until a real product
+# catalog provides structured style/fit tags instead of requiring keyword
+# matching against a title string).
+body_shape_style_keywords:
+  hourglass: ["fitted", "wrap", "belted", "bodycon"]
+  pear: ["a-line", "structured shoulder", "boat neck", "embellished top"]
+  inverted_triangle: ["a-line", "wide leg", "flowy", "soft fabric"]
+  apple: ["empire waist", "v-neck", "flowy", "tunic"]
+  rectangle: ["peplum", "layered", "belted", "textured"]
+
+# Colors recommended per skin tone — same dual use as above (query
+# generation + ranking score).
+skin_tone_colors:
+  warm: ["white", "cream", "beige", "olive", "gold", "coral"]
+  cool: ["navy", "grey", "charcoal", "emerald", "silver", "lavender"]
+  neutral: ["black", "white", "camel", "denim", "taupe"]
+
+# Style keywords per occasion — same dual use.
+occasion_style_keywords:
+  interview: ["formal", "blazer", "tailored"]
+  office: ["formal", "smart casual"]
+  wedding: ["ethnic", "embellished", "festive"]
+  party: ["party wear", "sequin", "statement"]
+  gym: ["activewear", "athletic", "sports"]
+  date: ["smart casual", "chic"]
+  college: ["casual"]
+  vacation: ["casual", "resort wear"]
