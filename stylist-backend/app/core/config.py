@@ -25,11 +25,17 @@ class Settings(BaseSettings):
     # Gemini
     GEMINI_API_KEY: str = ""
 
-    # Amazon Product Advertising API — see app/services/recommendation/providers/amazon_provider.py
+    # Amazon Product Advertising API — currently unused (RapidAPI provider below
+    # is the active one); kept here in case you switch to PA-API later.
     AMAZON_ACCESS_KEY: str = ""
     AMAZON_SECRET_KEY: str = ""
     AMAZON_ASSOCIATE_TAG: str = ""
     AMAZON_REGION: str = "IN"
+
+    # RapidAPI "Real-Time Amazon Data" — alternative to PA-API, no Associates
+    # approval needed. See app/services/recommendation/providers/rapidapi_amazon_provider.py
+    RAPIDAPI_KEY: str = ""
+    RAPIDAPI_AMAZON_HOST: str = "real-time-amazon-data.p.rapidapi.com"
 
     # CORS — comma separated list of allowed frontend origins
     CORS_ORIGINS: str = "http://localhost:3000"
@@ -43,6 +49,7 @@ class Settings(BaseSettings):
     # for the download step; these are not bundled with the pip package)
     POSE_LANDMARKER_MODEL_PATH: str = "models/pose_landmarker.task"
     SELFIE_SEGMENTER_MODEL_PATH: str = "models/selfie_segmenter.tflite"
+    FACE_DETECTOR_MODEL_PATH: str = "models/blaze_face_short_range.tflite"
 
     APP_VERSION: str = "1.0.0"
 

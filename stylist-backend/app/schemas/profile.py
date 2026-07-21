@@ -85,6 +85,9 @@ class ProfileOut(BaseModel):
         default=None, description="Pass this back in POST /api/v1/profile/body-shape-feedback if the user corrects it."
     )
     skin_tone: str | None
+    skin_tone_confidence: float | None = Field(
+        default=None, description="0-1 — margin-based confidence from the LAB undertone classifier."
+    )
     age: int | None
     gender: str | None
     height_cm: float | None

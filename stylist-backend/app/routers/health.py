@@ -90,7 +90,7 @@ def _check_mediapipe_models() -> dict:
                         "checks": {
                             "database": {"status": "ok", "detail": None},
                             "gemini": {"status": "not_configured", "detail": "GEMINI_API_KEY not set — chat uses a stub reply"},
-                            "product_provider": {"status": "mock", "detail": "No Amazon Associates credentials configured — returning mock product data", "provider": "amazon"},
+                            "product_provider": {"status": "mock", "detail": "No Amazon Associates credentials configured — returning mock product data", "provider": "rapidapi_amazon"},
                             "storage": {"status": "not_configured", "detail": "STORAGE_BUCKET_URL not set — uploads return placeholder URLs"},
                             "mediapipe_models": {"status": "ok", "detail": None},
                         },

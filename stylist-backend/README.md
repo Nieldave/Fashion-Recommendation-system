@@ -62,7 +62,7 @@ Feature Extractor -> Rule Engine -> Search Query Builder -> Product Provider -> 
   (`ranking_weights.yaml`), not hardcoded.
 - **Search Query Builder** (`query_builder.py`) turns that into an actual
   search string.
-- **Product Provider** (`providers/base.py` + `providers/amazon_provider.py`)
+- **Product Provider** (`providers/base.py` + `providers/rapidapi_amazon_provider.py`)
   is an abstract interface — adding Myntra/Ajio/Flipkart later means
   writing one new provider file, nothing upstream changes.
 - **Ranking Engine** (`ranking_engine.py`) scores every candidate with a
@@ -106,7 +106,7 @@ Deploy steps (Render):
 | Photo upload → body shape detection | **Real** — MediaPipe segmentation + pose + rule-based classifier, config-driven thresholds, confidence score, raw measurements logged to `body_measurement_logs` |
 | Skin tone detection | Stub — returns a random plausible value (next piece to build; face detection → LAB color space → rule classifier, same pattern as body shape) |
 | Recommendation engine (5-layer pipeline, ranking, logging) | **Real**, working — see architecture section above |
-| Amazon product data | Stub — returns mock product cards shaped like the real response. See `providers/amazon_provider.py` for why (Associates approval needed) and what to swap in |
+| Amazon product data | Real API integration via RapidAPI's "Real-Time Amazon Data" (`providers/rapidapi_amazon_provider.py`) — falls back to mock product cards automatically if `RAPIDAPI_KEY` isn't set (e.g. free-tier quota exhausted) |
 | Chat assistant (Postgres-persisted history, intent → engine handoff) | **Real**, working — canned reply until `GEMINI_API_KEY` is set, then calls Gemini for real; recommendations always come from the engine, never from Gemini |
 | Favorites / feedback | Real, working |
 | Admin stats | Real, working |

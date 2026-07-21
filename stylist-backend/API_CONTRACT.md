@@ -39,7 +39,7 @@ status page, not something the frontend needs to poll routinely.
   "checks": {
     "database": { "status": "ok", "detail": null },
     "gemini": { "status": "not_configured", "detail": "..." },
-    "product_provider": { "status": "mock", "detail": "...", "provider": "amazon" },
+    "product_provider": { "status": "mock", "detail": "...", "provider": "rapidapi_amazon" },
     "storage": { "status": "not_configured", "detail": "..." },
     "mediapipe_models": { "status": "ok", "detail": null }
   }

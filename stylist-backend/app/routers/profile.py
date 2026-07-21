@@ -136,10 +136,11 @@ async def upload_photo(
 
     try:
         measurements, result = await vision.predict_body_shape(contents)
+        skin_tone_result = await vision.predict_skin_tone(contents)
     except vision.VisionPipelineError as exc:
+        # Either check failing means this isn't a usable photo of a person —
+        # ask for a retake rather than saving a half-complete profile.
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-
-    skin_tone = await vision.predict_skin_tone(contents)
 
     # Append-only log — this is the training-data trail, never overwritten.
     log = BodyMeasurementLog(
@@ -161,7 +162,8 @@ async def upload_photo(
     profile.body_shape = result.body_shape
     profile.body_shape_confidence = result.confidence
     profile.latest_measurement_log_id = log.id
-    profile.skin_tone = skin_tone
+    profile.skin_tone = skin_tone_result.skin_tone
+    profile.skin_tone_confidence = skin_tone_result.confidence
 
     await refresh_snapshot(db, current_user.id, profile)
     await db.commit()

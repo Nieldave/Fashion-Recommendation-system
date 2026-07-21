@@ -70,18 +70,20 @@ def onboarded_user(registered_user, monkeypatch):
     from app.services import vision
     from app.services.vision.measurements import BodyMeasurements
     from app.services.vision.classifier import ClassificationResult
+    from app.services.vision.skin_tone import SkinToneResult
 
     fake_measurements = BodyMeasurements(
         shoulder_width_px=100.0, waist_width_px=75.0, hip_width_px=100.0,
         shoulder_to_hip=1.0, waist_to_hip=0.75, waist_to_shoulder=0.75,
     )
     fake_result = ClassificationResult(body_shape="hourglass", confidence=0.95, all_scores={"hourglass": 0.95})
+    fake_skin_tone_result = SkinToneResult(skin_tone="warm", confidence=0.9, lab=(60.0, -2.0, 8.0))
 
     async def fake_predict_body_shape(image_bytes):
         return fake_measurements, fake_result
 
     async def fake_predict_skin_tone(image_bytes):
-        return "warm"
+        return fake_skin_tone_result
 
     monkeypatch.setattr(vision, "predict_body_shape", fake_predict_body_shape)
     monkeypatch.setattr(vision, "predict_skin_tone", fake_predict_skin_tone)

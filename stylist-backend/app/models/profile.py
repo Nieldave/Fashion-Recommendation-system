@@ -19,6 +19,7 @@ class Profile(Base):
     body_shape_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)  # 0-1, from classifier.py
     latest_measurement_log_id: Mapped[str | None] = mapped_column(String, nullable=True)  # FK-like ref to body_measurement_logs, see BodyShapeFeedbackCreate
     skin_tone: Mapped[str | None] = mapped_column(String, nullable=True)    # e.g. "warm"
+    skin_tone_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)  # 0-1, from skin_tone.py
 
     age: Mapped[int | None] = mapped_column(Integer, nullable=True)
     gender: Mapped[str | None] = mapped_column(String, nullable=True)

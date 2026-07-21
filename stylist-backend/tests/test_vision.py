@@ -11,6 +11,7 @@ import numpy as np
 from app.services.vision.classifier import classify
 from app.services.vision.measurements import BodyMeasurements
 from app.services.vision.segmentation import _smooth_mask
+from app.services.vision.skin_tone import _srgb_to_lab, classify_undertone
 
 
 def _measurements(shoulder_to_hip, waist_to_hip, waist_to_shoulder):
@@ -94,3 +95,38 @@ def test_mask_smoothing_never_fully_erases_a_reasonable_mask():
     mask[20:80, 30:70] = True
     smoothed = _smooth_mask(mask)
     assert smoothed.any()
+
+
+def test_srgb_to_lab_white_reference():
+    lab = _srgb_to_lab(np.array([255.0, 255.0, 255.0]))
+    assert abs(lab[0] - 100.0) < 0.5
+    assert abs(lab[1]) < 0.5
+    assert abs(lab[2]) < 0.5
+
+
+def test_srgb_to_lab_black_reference():
+    lab = _srgb_to_lab(np.array([0.0, 0.0, 0.0]))
+    assert abs(lab[0]) < 0.5
+    assert abs(lab[1]) < 0.5
+    assert abs(lab[2]) < 0.5
+
+
+def test_classify_undertone_warm():
+    result = classify_undertone((60.0, -2.0, 10.0))  # b much greater than a
+    assert result.skin_tone == "warm"
+
+
+def test_classify_undertone_cool():
+    result = classify_undertone((60.0, 5.0, -3.0))  # a much greater than b
+    assert result.skin_tone == "cool"
+
+
+def test_classify_undertone_neutral():
+    result = classify_undertone((60.0, 1.0, 2.0))  # a and b close together
+    assert result.skin_tone == "neutral"
+
+
+def test_classify_undertone_confidence_bounded():
+    for lab in [(60, -10, 20), (60, 10, -10), (60, 0, 0), (50, 3, 3)]:
+        result = classify_undertone(lab)
+        assert 0.0 <= result.confidence <= 1.0

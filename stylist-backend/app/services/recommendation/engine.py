@@ -26,9 +26,9 @@ from app.services.recommendation.rule_engine import build_criteria
 from app.services.recommendation.query_builder import build_query
 from app.services.recommendation.ranking_engine import rank_products, ScoredProduct
 from app.services.recommendation.providers.base import ProductProvider
-from app.services.recommendation.providers.amazon_provider import AmazonProvider
+from app.services.recommendation.providers.rapidapi_amazon_provider import RapidApiAmazonProvider
 
-_provider: ProductProvider = AmazonProvider()  # swap/extend to a registry when a second provider is added
+_provider: ProductProvider = RapidApiAmazonProvider()  # swap/extend to a registry when a second provider is added
 
 
 class RecommendationEngineError(Exception):

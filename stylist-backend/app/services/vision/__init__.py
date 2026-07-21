@@ -35,19 +35,22 @@ classification result, because the router persists the raw measurements
 (shoulder/waist/hip widths, ratios, confidence) to body_measurement_logs
 as training-data material, not just the final label.
 
-Skin tone is still a stub (next piece to build — see classifier.py's
-module docstring for how body shape was upgraded from stub to real; the
-same pattern applies).
+Skin tone now also runs a real pipeline (face detection -> cheek color
+sampling -> LAB -> rule classifier) — see app/services/vision/skin_tone.py.
+Like body shape, it raises VisionPipelineError (surfaced as 422) when no
+face can be found, rather than guessing — "ask for a proper photo of a
+person" is the correct behavior for an unusable photo, not a silent
+random fallback.
 """
 import asyncio
 import io
-import random
 
 import numpy as np
 from PIL import Image
 
 from app.services.vision.measurements import extract_measurements, MeasurementExtractionError, BodyMeasurements
 from app.services.vision.classifier import classify, ClassificationResult
+from app.services.vision.skin_tone import detect_skin_tone, SkinToneDetectionError, SkinToneResult
 
 
 class VisionPipelineError(Exception):
@@ -69,12 +72,19 @@ def _run_body_shape_pipeline(image_bytes: bytes) -> tuple[BodyMeasurements, Clas
     return measurements, result
 
 
+def _run_skin_tone_pipeline(image_bytes: bytes) -> SkinToneResult:
+    image_rgb = _decode_to_rgb(image_bytes)
+    try:
+        return detect_skin_tone(image_rgb)
+    except SkinToneDetectionError as exc:
+        raise VisionPipelineError(str(exc)) from exc
+
+
 async def predict_body_shape(image_bytes: bytes) -> tuple[BodyMeasurements, ClassificationResult]:
     """Returns (BodyMeasurements, ClassificationResult)."""
     return await asyncio.to_thread(_run_body_shape_pipeline, image_bytes)
 
 
-async def predict_skin_tone(image_bytes: bytes) -> str:
-    # TODO: next piece to build — face detection -> skin region -> LAB color
-    # space -> warm/cool/neutral rule classifier, same pattern as body shape.
-    return random.choice(["warm", "cool", "neutral"])
+async def predict_skin_tone(image_bytes: bytes) -> SkinToneResult:
+    """Returns a SkinToneResult(skin_tone, confidence, lab)."""
+    return await asyncio.to_thread(_run_skin_tone_pipeline, image_bytes)

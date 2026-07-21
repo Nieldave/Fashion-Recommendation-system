@@ -15,4 +15,8 @@ echo "Downloading selfie segmenter model..."
 curl -L -o models/selfie_segmenter.tflite \
   "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite"
 
+echo "Downloading face detector model (for skin tone detection)..."
+curl -L -o models/blaze_face_short_range.tflite \
+  "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite"
+
 echo "Done. Models saved to ./models/"

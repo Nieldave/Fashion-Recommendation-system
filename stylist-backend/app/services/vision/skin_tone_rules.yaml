@@ -1,0 +1,16 @@
+# Skin-tone undertone classification thresholds.
+#
+# Classification works off the LAB color space's a* (red-green) and b*
+# (yellow-blue) channels, averaged from two cheek-region samples:
+#   diff = b* - a*
+#   diff >= warm_b_minus_a_threshold   -> warm   (more yellow than red)
+#   -diff >= cool_a_minus_b_threshold  -> cool   (more red/blue than yellow)
+#   otherwise                          -> neutral
+#
+# These starting thresholds are a reasonable default, not a measured
+# constant — tune them here (never in Python) once you have real user
+# corrections to check against. There's currently no feedback table wired
+# up for skin tone corrections yet (unlike body_shape_feedback) — that's
+# the natural next addition if these thresholds need tuning in practice.
+warm_b_minus_a_threshold: 4.0
+cool_a_minus_b_threshold: 2.0

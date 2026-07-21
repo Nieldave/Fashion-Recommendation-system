@@ -1,9 +1,12 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token as google_id_token
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import (
     hash_password, verify_password,
@@ -81,18 +84,58 @@ async def login(payload: LoginRequest, db: AsyncSession = Depends(get_db)):
 @router.post(
     "/google",
     response_model=TokenResponse,
-    summary="Log in with Google (NOT YET IMPLEMENTED)",
+    summary="Log in or register with Google",
     description=(
         "Frontend flow: use Google Identity Services to get an id_token from the user's "
-        "Google Sign-In, then POST it here.\n\n"
-        "**Currently returns 501.** TODO (server-side): verify payload.id_token against "
-        "Google's public keys (google-auth's `id_token.verify_oauth2_token`) to extract "
-        "`sub`/`email` before trusting it — never trust an unverified token from the client."
+        "Google Sign-In button, then POST it here. The backend verifies the token against "
+        "Google's public keys (never trusts it as-is) and either logs in the matching user "
+        "or creates a new one, keyed by Google's stable `sub` claim, not email alone."
     ),
-    responses={501: {"description": "Not implemented yet"}},
+    responses={
+        401: {
+            "description": "id_token failed verification (expired, wrong audience, tampered, etc.)",
+            "content": {"application/json": {"example": {"detail": "Invalid Google token"}}},
+        },
+    },
 )
 async def google_login(payload: GoogleLoginRequest, db: AsyncSession = Depends(get_db)):
-    raise HTTPException(status_code=501, detail="Google OAuth verification not yet implemented")
+    if not settings.GOOGLE_CLIENT_ID:
+        raise HTTPException(status_code=501, detail="Google OAuth is not configured on this server")
+
+    try:
+        claims = google_id_token.verify_oauth2_token(
+            payload.id_token, google_requests.Request(), settings.GOOGLE_CLIENT_ID
+        )
+    except ValueError as exc:
+        # Covers: expired token, wrong audience, invalid signature, malformed token — all
+        # the ways a client-supplied token can fail to actually prove who the user is.
+        raise HTTPException(status_code=401, detail="Invalid Google token") from exc
+
+    google_sub = claims["sub"]
+    email = claims.get("email")
+
+    result = await db.execute(select(User).where(User.google_sub == google_sub))
+    user = result.scalar_one_or_none()
+
+    if user is None and email:
+        # Someone who registered with email/password before ever using
+        # Google Sign-In — link the accounts instead of creating a duplicate.
+        result = await db.execute(select(User).where(User.email == email))
+        user = result.scalar_one_or_none()
+        if user is not None:
+            user.google_sub = google_sub
+
+    if user is None:
+        user = User(id=str(uuid.uuid4()), email=email, google_sub=google_sub)
+        db.add(user)
+
+    await db.commit()
+    await db.refresh(user)
+
+    return TokenResponse(
+        access_token=create_access_token(user.id),
+        refresh_token=create_refresh_token(user.id),
+    )
 
 
 @router.post(
