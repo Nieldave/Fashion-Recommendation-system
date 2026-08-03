@@ -104,16 +104,28 @@ async def get_llm_response(history: list[dict], profile: Profile, latest_message
     contents.append({"role": "user", "parts": [{"text": latest_message}]})
 
     async with httpx.AsyncClient(timeout=30) as client:
-        resp = await client.post(
-            f"{GEMINI_URL}?key={settings.GEMINI_API_KEY}",
-            json={
-                "contents": contents,
-                "generationConfig": {"response_mime_type": "application/json"},
-            },
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
+        try:
+            resp = await client.post(
+                f"{GEMINI_URL}?key={settings.GEMINI_API_KEY}",
+                json={
+                    "contents": contents,
+                    "generationConfig": {
+                        "response_mime_type": "application/json"
+                    },
+                },
+            )
+            resp.raise_for_status()
+
+            data = resp.json()
+            raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
+
+        except httpx.HTTPError:
+            intent = _heuristic_intent(latest_message)
+
+            return LlmChatResult(
+                reply="I'm having trouble reaching Gemini right now. Here's my best suggestion based on your request. Could you tell me your budget and preferred style?",
+                intent=intent,
+            )
 
     try:
         parsed = json.loads(raw_text)
